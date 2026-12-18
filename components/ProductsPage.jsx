@@ -60,13 +60,13 @@ export default function ProductsPage() {
   }
 
   function handleDeleted(id) {
-    const remaining = products.filter((product) => product.id !== id);
-    setProducts(remaining);
+    setProducts((current) => current.filter((product) => product.id !== id));
     removeFavourite(id);
-    // If that was the last product in the selected category, the dropdown option is gone.
-    if (category !== "All" && !remaining.some((product) => product.category === category)) {
-      setCategory("All");
-    }
+    // If that was the last product in the selected category, its dropdown option is gone.
+    const categoryStillUsed = products.some(
+      (product) => product.id !== id && product.category === category
+    );
+    if (!categoryStillUsed) setCategory("All");
   }
 
   function handleRetry() {
