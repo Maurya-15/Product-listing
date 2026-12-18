@@ -16,6 +16,7 @@ export default function ProductsPage() {
   const search = useFilterStore((s) => s.search);
   const category = useFilterStore((s) => s.category);
   const sort = useFilterStore((s) => s.sort);
+  const setCategory = useFilterStore((s) => s.setCategory);
   const resetFilters = useFilterStore((s) => s.resetFilters);
 
   // Runs on mount, and again whenever Retry increases `attempt`.
@@ -47,6 +48,15 @@ export default function ProductsPage() {
   // The API returns the saved product, so there is no need to fetch the list again.
   function handleAdded(product) {
     setProducts((current) => [product, ...current]);
+  }
+
+  function handleDeleted(id) {
+    const remaining = products.filter((product) => product.id !== id);
+    setProducts(remaining);
+    // If that was the last product in the selected category, the dropdown option is gone.
+    if (category !== "All" && !remaining.some((product) => product.category === category)) {
+      setCategory("All");
+    }
   }
 
   function handleRetry() {
@@ -83,7 +93,9 @@ export default function ProductsPage() {
             <p role="status" className="border-b border-neutral-200 px-4 py-3 text-sm text-neutral-600">
               Showing {visibleProducts.length} of {products.length} products
             </p>
-            {visibleProducts.length > 0 && <ProductList products={visibleProducts} />}
+            {visibleProducts.length > 0 && (
+              <ProductList products={visibleProducts} onDeleted={handleDeleted} />
+            )}
             {visibleProducts.length === 0 && products.length > 0 && (
               <div className="p-8 text-center">
                 <p className="text-neutral-600">No products match your filters</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 const priceFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
@@ -13,9 +14,50 @@ function CategoryBadge({ category }) {
   );
 }
 
-export default function ProductList({ products }) {
+export default function ProductList({ products, onDeleted }) {
+  const [deletingId, setDeletingId] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+
+  async function handleDelete(product) {
+    if (!confirm(`Delete “${product.name}”?`)) return;
+
+    setDeletingId(product.id);
+    setDeleteError("");
+    try {
+      const response = await fetch(`/api/products/${product.id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Request failed");
+      onDeleted(product.id);
+    } catch {
+      setDeleteError(`Could not delete “${product.name}”. Please try again.`);
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  // Used by both layouts below, so the actions are written only once.
+  function renderActions(product) {
+    return (
+      <div className="flex shrink-0 items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => handleDelete(product)}
+          disabled={deletingId !== null}
+          aria-label={`Delete ${product.name}`}
+          className="button-secondary"
+        >
+          {deletingId === product.id ? "Deleting…" : "Delete"}
+        </button>
+      </div>
+    );
+  }
+
   return (
     <>
+      {deleteError && (
+        <p role="alert" className="border-b border-neutral-200 px-4 py-3 text-sm text-red-700">
+          {deleteError}
+        </p>
+      )}
       {/* Laptop and tablet: table */}
       <table className="hidden w-full text-left text-sm md:table">
         <thead className="border-b border-neutral-200 text-neutral-600">
@@ -23,6 +65,7 @@ export default function ProductList({ products }) {
             <th scope="col" className="px-4 py-3 font-medium">Name</th>
             <th scope="col" className="px-4 py-3 font-medium">Category</th>
             <th scope="col" className="px-4 py-3 text-right font-medium">Price</th>
+            <th scope="col" className="px-4 py-3 text-right font-medium">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-neutral-100">
@@ -35,6 +78,7 @@ export default function ProductList({ products }) {
               <td className="px-4 py-3 text-right tabular-nums">
                 {priceFormatter.format(product.price)}
               </td>
+              <td className="px-4 py-3">{renderActions(product)}</td>
             </tr>
           ))}
         </tbody>
@@ -50,6 +94,7 @@ export default function ProductList({ products }) {
             </div>
             <div className="mt-2 flex items-center justify-between gap-3">
               <CategoryBadge category={product.category} />
+              {renderActions(product)}
             </div>
           </li>
         ))}
