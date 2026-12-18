@@ -1,36 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Product Listing
 
-## Getting Started
+A small product catalogue. You can add products, search by name or category, filter by
+category, sort by price, mark favourites and delete products. The data is stored in a
+database and served through a small REST API.
 
-First, run the development server:
+## Tech stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Next.js 16 (App Router, JavaScript)
+- Tailwind CSS 4
+- SQLite, through `better-sqlite3`, with plain parameterized SQL (no ORM)
+- Zustand for client state
+
+## Database used
+
+SQLite 3.54 (bundled with `better-sqlite3` 13). The brief allows SQLite. I chose it over
+PostgreSQL because it is a single local file, so there is no database server to install or run.
+
+The schema and 14 seed products are in [`db/schema.sql`](db/schema.sql). The app runs that file
+once, the first time it opens a database that has no `products` table.
+
+## How to run
+
+You need Node.js 22 or newer (required by `better-sqlite3`). No database setup is needed.
+
+1. Clone the repository and open the folder:
+   ```bash
+   git clone <repository-url>
+   cd product-listing
+   ```
+2. Install the packages:
+   ```bash
+   npm install
+   ```
+3. Create the local settings file:
+   ```bash
+   cp .env.example .env.local
+   ```
+4. Start the app, then open http://localhost:3000:
+   ```bash
+   npm run dev
+   ```
+
+To go back to the original seed data, stop the server, delete `db/products.db` and start again.
+
+## API reference
+
+| Method | URL | Body | Success | Errors |
+| --- | --- | --- | --- | --- |
+| GET | `/api/products` | none | `200` array of products, newest first | `500` |
+| POST | `/api/products` | `{ "name", "category", "price" }` | `201` the created product | `400`, `500` |
+| DELETE | `/api/products/:id` | none | `200` `{ "id": 5 }` | `400` invalid id, `404` not found, `500` |
+
+Validation rules for POST:
+
+- `name`: required, up to 100 characters
+- `category`: required, up to 50 characters
+- `price`: required, a number (or numeric string) that is 0 or more; rounded to 2 decimals
+
+Example request:
+
+```json
+{ "name": "Webcam", "category": "Accessories", "price": 2499 }
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Example `201` response:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```json
+{
+  "id": 15,
+  "name": "Webcam",
+  "category": "Accessories",
+  "price": 2499,
+  "created_at": "2026-01-15 10:30:00"
+}
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Example `400` response:
 
-## Learn More
+```json
+{
+  "error": "Name is required",
+  "errors": {
+    "name": "Name is required",
+    "price": "Price cannot be negative"
+  }
+}
+```
 
-To learn more about Next.js, take a look at the following resources:
+A `500` response has only a general message, such as `{ "error": "Failed to load products" }`.
+The details are logged on the server.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Features
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Required:
 
-## Deploy on Vercel
+- Product list loaded from the API, with loading, error (with Retry) and empty states
+- Add form with per-field messages; the list updates without a page reload
+- Search and category filter, kept in a Zustand store
+- Responsive layout: table on larger screens, cards on mobile
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Bonus:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Delete a product
+- Sort by price
+- Favourites in a second Zustand store, saved in localStorage
+
+## AI tools
+
+I used Claude Code to help scaffold and write parts of this project. I reviewed, tested and
+understand every line, and I'm able to explain it.
+
+## What's unfinished / known limitations
+
+- No pagination: the API returns every product, and filtering happens in the browser.
+- Products can't be edited, only added and deleted.
+- Categories are free text, so "Audio" and "audio" count as two categories.
+- Duplicate products are allowed.
+- There are no automated tests, because the brief didn't ask for them.
+- A SQLite file needs a normal disk, so this would not work as is on serverless hosting.
+
+## What I'd improve with more time
+
+- Filter, sort and paginate in SQL, so large catalogues stay fast
+- Edit a product with `PATCH /api/products/:id`
+- A separate categories table, which would also fix the "Audio"/"audio" problem
+- Automated tests for the API and validation
+- Store prices as whole paise (integers) to avoid decimal rounding issues
