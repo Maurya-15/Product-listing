@@ -7,7 +7,7 @@ database and served through a small REST API.
 ## Tech stack
 
 - Next.js 16 (App Router, JavaScript)
-- Tailwind CSS 4
+- Tailwind CSS 4, with the Anek Latin font (downloaded from Google Fonts at build time, so the first build needs internet)
 - SQLite, through Node's built-in `node:sqlite` module, with plain parameterized SQL (no ORM)
 - Zustand for client state
 

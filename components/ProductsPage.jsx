@@ -76,52 +76,56 @@ export default function ProductsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
-        <p className="mt-1 text-sm text-neutral-600">Add products, then search, filter and sort the list.</p>
+    <>
+      <header className="bg-brand text-white [--focus:var(--color-tag)]">
+        <div className="mx-auto max-w-5xl px-4 pt-8 pb-6 sm:px-6">
+          <h1 className="mb-5 text-5xl leading-none font-bold font-stretch-75%">Products</h1>
+          <Filters categories={categories} />
+        </div>
       </header>
 
-      <ProductForm categories={categories} onAdded={handleAdded} />
+      {/* One column on mobile; on laptops the form sits in a side column. */}
+      <main className="mx-auto grid max-w-5xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[17rem_1fr] lg:items-start lg:gap-12">
+        <div className="space-y-8">
+          <ProductForm categories={categories} onAdded={handleAdded} />
+          {!loading && !error && <FavouritesPanel products={products} />}
+        </div>
 
-      {!loading && !error && <FavouritesPanel products={products} />}
+        <section aria-label="Product list" className="min-w-0">
+          {loading && <p role="status" className="py-12 text-center text-muted">Loading products…</p>}
 
-      <Filters categories={categories} />
+          {error && (
+            <div role="alert" className="py-12 text-center">
+              <p className="mb-4 text-red-800">{error}</p>
+              <button type="button" onClick={handleRetry} className="button-primary">
+                Retry
+              </button>
+            </div>
+          )}
 
-      <section aria-label="Product list" className="rounded-lg border border-neutral-200 bg-white">
-        {loading && <p role="status" className="p-8 text-center text-neutral-600">Loading products…</p>}
-
-        {error && (
-          <div role="alert" className="p-8 text-center">
-            <p className="text-red-700">{error}</p>
-            <button type="button" onClick={handleRetry} className="button-secondary mt-4">
-              Retry
-            </button>
-          </div>
-        )}
-
-        {!loading && !error && (
-          <>
-            <p role="status" className="border-b border-neutral-200 px-4 py-3 text-sm text-neutral-600">
-              Showing {visibleProducts.length} of {products.length} products
-            </p>
-            {visibleProducts.length > 0 && (
-              <ProductList products={visibleProducts} onDeleted={handleDeleted} />
-            )}
-            {visibleProducts.length === 0 && products.length > 0 && (
-              <div className="p-8 text-center">
-                <p className="text-neutral-600">No products match your filters</p>
-                <button type="button" onClick={resetFilters} className="button-secondary mt-4">
-                  Clear filters
-                </button>
-              </div>
-            )}
-            {products.length === 0 && (
-              <p className="p-8 text-center text-neutral-600">No products yet. Add the first one above.</p>
-            )}
-          </>
-        )}
-      </section>
-    </main>
+          {!loading && !error && (
+            <>
+              <p role="status" className="border-b-2 border-ink pb-2 text-sm text-muted">
+                Showing {visibleProducts.length} of {products.length} products
+              </p>
+              {visibleProducts.length > 0 && (
+                <ProductList products={visibleProducts} onDeleted={handleDeleted} />
+              )}
+              {visibleProducts.length === 0 && products.length > 0 && (
+                <div className="py-12 text-center">
+                  <p className="mb-4">No products match your filters</p>
+                  <button type="button" onClick={resetFilters} className="button-primary">
+                    Clear filters
+                  </button>
+                </div>
+              )}
+              {products.length === 0 && (
+                <p className="py-12 text-center text-muted">No products yet. Add the first one with the form.</p>
+              )}
+            </>
+          )}
+        </section>
+      </main>
+    </>
   );
 }

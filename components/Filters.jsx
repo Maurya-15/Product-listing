@@ -11,8 +11,8 @@ export default function Filters({ categories }) {
   const setSort = useFilterStore((s) => s.setSort);
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row">
-      <div className="sm:flex-1">
+    <div className="flex flex-wrap gap-3">
+      <div className="w-full sm:w-auto sm:flex-1">
         <label htmlFor="search" className="field-label">Search</label>
         <input
           id="search"
@@ -23,7 +23,7 @@ export default function Filters({ categories }) {
           onChange={(event) => setSearch(event.target.value)}
         />
       </div>
-      <div className="sm:w-48">
+      <div className="flex-1 sm:w-48 sm:flex-none">
         <label htmlFor="category-filter" className="field-label">Filter by category</label>
         <select
           id="category-filter"
@@ -37,7 +37,7 @@ export default function Filters({ categories }) {
           ))}
         </select>
       </div>
-      <div className="sm:w-48">
+      <div className="flex-1 sm:w-48 sm:flex-none">
         <label htmlFor="sort" className="field-label">Sort by</label>
         <select
           id="sort"

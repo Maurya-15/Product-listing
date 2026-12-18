@@ -1,17 +1,33 @@
 @import "tailwindcss";
 
+/* Colours: deep green for structure, yellow only for price tags and favourites. */
+@theme {
+  --font-sans: var(--font-anek), system-ui, sans-serif;
+  --color-page: #f2f5f3;
+  --color-line: #c9d4cf;
+  --color-muted: #4d625b;
+  --color-ink: #10231e;
+  --color-brand: #0e4a3c;
+  --color-tag: #ffd633;
+}
+
+/* Focus outline colour. The green header overrides it, where green would not show. */
+:root {
+  --focus: var(--color-brand);
+}
+
 /* Shared styles for controls that appear in several components. */
 @layer components {
   .field {
-    @apply w-full rounded-md border border-neutral-400 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 sm:text-sm;
+    @apply h-11 w-full rounded-sm border border-[#7d9089] bg-white px-3 text-base text-ink focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-(--focus);
   }
   .field-label {
-    @apply mb-1 block text-sm font-medium text-neutral-800;
+    @apply mb-1 block text-sm font-medium;
   }
   .button-primary {
-    @apply rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply h-11 cursor-pointer rounded-sm bg-brand px-5 font-semibold text-white hover:bg-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--focus) disabled:cursor-not-allowed disabled:opacity-60;
   }
-  .button-secondary {
-    @apply rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60;
+  .button-text {
+    @apply cursor-pointer rounded-sm px-2 py-1.5 text-sm font-medium text-muted underline decoration-line underline-offset-4 hover:text-ink hover:decoration-current focus-visible:outline-3 focus-visible:outline-(--focus) disabled:cursor-not-allowed disabled:opacity-60;
   }
 }

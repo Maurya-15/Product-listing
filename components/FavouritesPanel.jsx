@@ -11,38 +11,32 @@ export default function FavouritesPanel({ products }) {
   const favourites = products.filter((product) => favouriteIds.includes(product.id));
 
   return (
-    <section
-      aria-labelledby="favourites-heading"
-      className="rounded-lg border border-neutral-200 bg-white p-4"
-    >
-      <div className="flex min-h-9 items-center justify-between gap-3">
-        <h2 id="favourites-heading" className="font-semibold">
+    <section aria-labelledby="favourites-heading">
+      <div className="flex min-h-9 items-center justify-between gap-3 border-b-2 border-ink pb-1">
+        <h2 id="favourites-heading" className="text-2xl leading-none font-semibold font-stretch-75%">
           Favourites ({favourites.length})
         </h2>
         {favourites.length > 0 && (
-          <button type="button" onClick={clearFavourites} className="button-secondary">
+          <button type="button" onClick={clearFavourites} className="button-text">
             Clear all
           </button>
         )}
       </div>
 
       {favourites.length === 0 ? (
-        <p className="mt-1 text-sm text-neutral-600">Press ☆ on a product to save it here.</p>
+        <p className="mt-3 text-sm text-muted">Press the star on a product to keep it here.</p>
       ) : (
-        <ul className="mt-3 flex flex-wrap gap-2">
+        <ul className="divide-y divide-line">
           {favourites.map((product) => (
-            <li
-              key={product.id}
-              className="flex max-w-full items-center gap-1 rounded-full bg-neutral-100 py-1 pr-1 pl-3 text-sm"
-            >
-              <span className="truncate">{product.name}</span>
+            <li key={product.id} className="flex items-center justify-between gap-2 py-1.5">
+              <span className="min-w-0 break-words">{product.name}</span>
               <button
                 type="button"
                 onClick={() => removeFavourite(product.id)}
                 aria-label={`Remove ${product.name} from favourites`}
-                className="size-6 shrink-0 rounded-full hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-blue-600"
+                className="button-text shrink-0"
               >
-                ×
+                Remove
               </button>
             </li>
           ))}

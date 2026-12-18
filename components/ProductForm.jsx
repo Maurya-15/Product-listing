@@ -17,7 +17,7 @@ function Field({ id, label, error, ...inputProps }) {
         aria-describedby={error ? `${id}-error` : undefined}
         {...inputProps}
       />
-      {error && <p id={`${id}-error`} className="mt-1 text-sm text-red-700">{error}</p>}
+      {error && <p id={`${id}-error`} className="mt-1 text-sm text-red-800">{error}</p>}
     </div>
   );
 }
@@ -77,12 +77,12 @@ export default function ProductForm({ categories, onAdded }) {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-6"
+      className="rounded-sm border border-line bg-white p-5"
     >
-      <h2 className="text-lg font-semibold">Add a product</h2>
+      <h2 className="text-2xl leading-none font-semibold font-stretch-75%">Add a product</h2>
 
       {/* A disabled fieldset disables every input and button inside it. */}
-      <fieldset disabled={saving} className="mt-4 grid gap-4 sm:grid-cols-3">
+      <fieldset disabled={saving} className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
         <Field
           id="name"
           label="Name"
@@ -116,15 +116,15 @@ export default function ProductForm({ categories, onAdded }) {
           onChange={handleChange}
           error={errors.price}
         />
-        <div className="sm:col-span-3">
-          <button type="submit" className="button-primary">
+        <div className="sm:col-span-3 lg:col-span-1">
+          <button type="submit" className="button-primary w-full sm:w-auto lg:w-full">
             {saving ? "Saving…" : "Add product"}
           </button>
         </div>
       </fieldset>
 
-      {formError && <p role="alert" className="mt-3 text-sm text-red-700">{formError}</p>}
-      {success && <p role="status" className="mt-3 text-sm text-green-800">{success}</p>}
+      {formError && <p role="alert" className="mt-3 text-sm text-red-800">{formError}</p>}
+      {success && <p role="status" className="mt-3 text-sm font-medium text-brand">{success}</p>}
     </form>
   );
 }
