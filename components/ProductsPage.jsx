@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ProductForm from "@/components/ProductForm";
 import ProductList from "@/components/ProductList";
 
 export default function ProductsPage() {
@@ -26,6 +27,14 @@ export default function ProductsPage() {
     loadProducts();
   }, [attempt]);
 
+  // Built from the data, so a new category shows up as soon as a product uses it.
+  const categories = [...new Set(products.map((product) => product.category))].sort();
+
+  // The API returns the saved product, so there is no need to fetch the list again.
+  function handleAdded(product) {
+    setProducts((current) => [product, ...current]);
+  }
+
   function handleRetry() {
     setLoading(true);
     setError("");
@@ -38,6 +47,8 @@ export default function ProductsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
         <p className="mt-1 text-sm text-neutral-600">Add products, then search, filter and sort the list.</p>
       </header>
+
+      <ProductForm categories={categories} onAdded={handleAdded} />
 
       <section aria-label="Product list" className="rounded-lg border border-neutral-200 bg-white">
         {loading && <p role="status" className="p-8 text-center text-neutral-600">Loading products…</p>}
