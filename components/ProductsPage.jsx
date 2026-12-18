@@ -1,14 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Filters from "@/components/Filters";
 import ProductForm from "@/components/ProductForm";
 import ProductList from "@/components/ProductList";
+import { filterProducts } from "@/lib/filterProducts";
+import { useFilterStore } from "@/store/useFilterStore";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(1);
+
+  const search = useFilterStore((s) => s.search);
+  const category = useFilterStore((s) => s.category);
+  const sort = useFilterStore((s) => s.sort);
+  const resetFilters = useFilterStore((s) => s.resetFilters);
 
   // Runs on mount, and again whenever Retry increases `attempt`.
   useEffect(() => {
@@ -30,6 +38,12 @@ export default function ProductsPage() {
   // Built from the data, so a new category shows up as soon as a product uses it.
   const categories = [...new Set(products.map((product) => product.category))].sort();
 
+  // Recalculated only when the products or a filter change.
+  const visibleProducts = useMemo(
+    () => filterProducts(products, { search, category, sort }),
+    [products, search, category, sort]
+  );
+
   // The API returns the saved product, so there is no need to fetch the list again.
   function handleAdded(product) {
     setProducts((current) => [product, ...current]);
@@ -50,6 +64,8 @@ export default function ProductsPage() {
 
       <ProductForm categories={categories} onAdded={handleAdded} />
 
+      <Filters categories={categories} />
+
       <section aria-label="Product list" className="rounded-lg border border-neutral-200 bg-white">
         {loading && <p role="status" className="p-8 text-center text-neutral-600">Loading products…</p>}
 
@@ -62,7 +78,25 @@ export default function ProductsPage() {
           </div>
         )}
 
-        {!loading && !error && <ProductList products={products} />}
+        {!loading && !error && (
+          <>
+            <p role="status" className="border-b border-neutral-200 px-4 py-3 text-sm text-neutral-600">
+              Showing {visibleProducts.length} of {products.length} products
+            </p>
+            {visibleProducts.length > 0 && <ProductList products={visibleProducts} />}
+            {visibleProducts.length === 0 && products.length > 0 && (
+              <div className="p-8 text-center">
+                <p className="text-neutral-600">No products match your filters</p>
+                <button type="button" onClick={resetFilters} className="button-secondary mt-4">
+                  Clear filters
+                </button>
+              </div>
+            )}
+            {products.length === 0 && (
+              <p className="p-8 text-center text-neutral-600">No products yet. Add the first one above.</p>
+            )}
+          </>
+        )}
       </section>
     </main>
   );
