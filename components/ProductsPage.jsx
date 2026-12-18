@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import FavouritesPanel from "@/components/FavouritesPanel";
 import Filters from "@/components/Filters";
 import ProductForm from "@/components/ProductForm";
 import ProductList from "@/components/ProductList";
 import { filterProducts } from "@/lib/filterProducts";
+import { useFavouritesStore } from "@/store/useFavouritesStore";
 import { useFilterStore } from "@/store/useFilterStore";
 
 export default function ProductsPage() {
@@ -18,6 +20,13 @@ export default function ProductsPage() {
   const sort = useFilterStore((s) => s.sort);
   const setCategory = useFilterStore((s) => s.setCategory);
   const resetFilters = useFilterStore((s) => s.resetFilters);
+
+  const removeFavourite = useFavouritesStore((s) => s.removeFavourite);
+
+  // Load saved favourites from localStorage after the first render (see the store).
+  useEffect(() => {
+    useFavouritesStore.persist.rehydrate();
+  }, []);
 
   // Runs on mount, and again whenever Retry increases `attempt`.
   useEffect(() => {
@@ -53,6 +62,7 @@ export default function ProductsPage() {
   function handleDeleted(id) {
     const remaining = products.filter((product) => product.id !== id);
     setProducts(remaining);
+    removeFavourite(id);
     // If that was the last product in the selected category, the dropdown option is gone.
     if (category !== "All" && !remaining.some((product) => product.category === category)) {
       setCategory("All");
@@ -73,6 +83,8 @@ export default function ProductsPage() {
       </header>
 
       <ProductForm categories={categories} onAdded={handleAdded} />
+
+      {!loading && !error && <FavouritesPanel products={products} />}
 
       <Filters categories={categories} />
 

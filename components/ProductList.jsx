@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import FavouriteButton from "@/components/FavouriteButton";
 const priceFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
@@ -38,6 +39,7 @@ export default function ProductList({ products, onDeleted }) {
   function renderActions(product) {
     return (
       <div className="flex shrink-0 items-center justify-end gap-2">
+        <FavouriteButton product={product} />
         <button
           type="button"
           onClick={() => handleDelete(product)}
