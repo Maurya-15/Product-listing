@@ -8,12 +8,12 @@ database and served through a small REST API.
 
 - Next.js 16 (App Router, JavaScript)
 - Tailwind CSS 4
-- SQLite, through `better-sqlite3`, with plain parameterized SQL (no ORM)
+- SQLite, through Node's built-in `node:sqlite` module, with plain parameterized SQL (no ORM)
 - Zustand for client state
 
 ## Database used
 
-SQLite 3.54 (bundled with `better-sqlite3` 13). The brief allows SQLite. I chose it over
+SQLite 3 (the version built into Node.js; 3.47.2 in Node 22.14). The brief allows SQLite. I chose it over
 PostgreSQL because it is a single local file, so there is no database server to install or run.
 
 The schema and 14 seed products are in [`db/schema.sql`](db/schema.sql). The app runs that file
@@ -21,7 +21,9 @@ once, the first time it opens a database that has no `products` table.
 
 ## How to run
 
-You need Node.js 22 or newer (required by `better-sqlite3`). No database setup is needed.
+You need Node.js 22.13 or newer, because the app uses the SQLite module built into Node. No
+database setup is needed. Node may print an "SQLite is an experimental feature" warning; it is
+harmless.
 
 1. Clone the repository and open the folder:
    ```bash
@@ -117,6 +119,7 @@ understand every line, and I'm able to explain it.
 - Categories are free text, so "Audio" and "audio" count as two categories.
 - Duplicate products are allowed.
 - There are no automated tests, because the brief didn't ask for them.
+- `node:sqlite` is still marked experimental in Node 22, so its API could change.
 - A SQLite file needs a normal disk, so this would not work as is on serverless hosting.
 
 ## What I'd improve with more time

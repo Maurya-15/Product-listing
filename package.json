@@ -2,6 +2,9 @@
   "name": "product-listing",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,7 +12,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
